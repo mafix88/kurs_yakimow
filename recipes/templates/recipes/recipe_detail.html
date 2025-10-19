@@ -1,0 +1,116 @@
+{% extends 'recipes/base.html' %}
+
+{% block title %}{{ recipe.title }} - Кулинарная книга{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Главная</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'recipe_list' %}">Все рецепты</a></li>
+            <li class="breadcrumb-item active">{{ recipe.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Заголовок и информация -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h1 class="card-title">{{ recipe.title }}</h1>
+                        <div class="btn-group">
+                            <a href="{% url 'recipe_update' recipe.pk %}" class="btn btn-warning btn-sm">
+                                <i class="fas fa-edit"></i> Редактировать
+                            </a>
+                            <a href="{% url 'recipe_delete' recipe.pk %}" class="btn btn-danger btn-sm">
+                                <i class="fas fa-trash"></i> Удалить
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <p class="card-text lead">{{ recipe.description }}</p>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-3">
+                            <strong><i class="fas fa-clock"></i> Время:</strong>
+                            <br>{{ recipe.cooking_time }} минут
+                        </div>
+                        <div class="col-md-3">
+                            <strong><i class="fas fa-users"></i> Порции:</strong>
+                            <br>{{ recipe.servings }} порции
+                        </div>
+                        <div class="col-md-3">
+                            <strong><i class="fas fa-tag"></i> Категория:</strong>
+                            <br><span class="badge bg-primary">{{ recipe.get_category_display }}</span>
+                        </div>
+                        <div class="col-md-3">
+                            <strong><i class="fas fa-signal"></i> Сложность:</strong>
+                            <br><span class="badge difficulty-{{ recipe.difficulty }}">{{ recipe.get_difficulty_display }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ингредиенты -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0"><i class="fas fa-shopping-basket"></i> Ингредиенты</h3>
+                </div>
+                <div class="card-body">
+                    <ul class="ingredients-list">
+                        {% for ingredient in ingredients_list %}
+                        <li>{{ ingredient }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Инструкции -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0"><i class="fas fa-list-ol"></i> Инструкции по приготовлению</h3>
+                </div>
+                <div class="card-body">
+                    <div class="instructions-content">
+                        {{ recipe.instructions|linebreaks }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Изображение -->
+            {% if recipe.image %}
+            <div class="card mb-4">
+                <img src="{{ recipe.image.url }}" class="card-img-top" alt="{{ recipe.title }}">
+            </div>
+            {% endif %}
+
+            <!-- Информация о рецепте -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Информация о рецепте</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Дата добавления:</strong><br>
+                    {{ recipe.created_at|date:"d.m.Y H:i" }}</p>
+                    
+                    <p><strong>Последнее обновление:</strong><br>
+                    {{ recipe.updated_at|date:"d.m.Y H:i" }}</p>
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'recipe_list' %}?category={{ recipe.category }}" 
+                           class="btn btn-outline-primary">
+                            <i class="fas fa-arrow-left"></i> Все рецепты {{ recipe.get_category_display }}
+                        </a>
+                        <a href="{% url 'recipe_create' %}" class="btn btn-success">
+                            <i class="fas fa-plus"></i> Добавить похожий рецепт
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'recipes/base.html' %}
+
+{% block title %}Удаление рецепта - Кулинарная книга{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Подтверждение удаления</h3>
+                </div>
+                <div class="card-body text-center">
+                    <div class="alert alert-warning">
+                        <h4 class="alert-heading">Внимание!</h4>
+                        <p>Вы собираетесь удалить рецепт:</p>
+                        <h5 class="text-danger">"{{ recipe.title }}"</h5>
+                        <hr>
+                        <p class="mb-0">Это действие нельзя отменить. Все данные рецепта будут безвозвратно удалены.</p>
+                    </div>
+
+                    {% if recipe.image %}
+                    <div class="mb-3">
+                        <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}" 
+                             class="img-fluid rounded" style="max-height: 200px;">
+                    </div>
+                    {% endif %}
+
+                    <div class="card mb-3">
+                        <div class="card-body text-start">
+                            <p><strong>Категория:</strong> {{ recipe.get_category_display }}</p>
+                            <p><strong>Время приготовления:</strong> {{ recipe.cooking_time }} минут</p>
+                            <p><strong>Сложность:</strong> {{ recipe.get_difficulty_display }}</p>
+                            <p><strong>Дата создания:</strong> {{ recipe.created_at|date:"d.m.Y H:i" }}</p>
+                        </div>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                            <button type="submit" class="btn btn-danger me-md-2">
+                                <i class="fas fa-trash"></i> Да, удалить рецепт
+                            </button>
+                            <a href="{% url 'recipe_detail' recipe.pk %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Отмена
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

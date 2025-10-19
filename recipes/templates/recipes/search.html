@@ -1,0 +1,141 @@
+{% extends 'recipes/base.html' %}
+
+{% block title %}Расширенный поиск - Кулинарная книга{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-4">
+            <!-- Форма поиска -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-search"></i> Параметры поиска</h4>
+                </div>
+                <div class="card-body">
+                    <form method="get" id="searchForm">
+                        {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label"><strong>{{ field.label }}</strong></label>
+                            {{ field }}
+                        </div>
+                        {% endfor %}
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search"></i> Искать рецепты
+                            </button>
+                            <a href="{% url 'search_recipes' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-redo"></i> Сбросить
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Статистика -->
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Статистика поиска</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Найдено рецептов:</strong> {{ results_count }}</p>
+                    <p><strong>По запросу:</strong> "{{ search_query|default:'Все рецепты' }}"</p>
+                    {% if search_query %}
+                    <p class="text-muted small">Поиск выполняется по: названию, описанию и ингредиентам</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <!-- Результаты поиска -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-search-result"></i> Результаты поиска</h2>
+                <span class="badge bg-primary fs-6">Найдено: {{ results_count }}</span>
+            </div>
+
+            {% if recipes %}
+            <div class="row">
+                {% for recipe in recipes %}
+                <div class="col-md-6 mb-4">
+                    <div class="card recipe-card h-100">
+                        {% if recipe.image %}
+                        <img src="{{ recipe.image.url }}" class="card-img-top" alt="{{ recipe.title }}" 
+                             style="height: 180px; object-fit: cover;">
+                        {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
+                             style="height: 180px;">
+                            <i class="fas fa-utensils fa-2x text-muted"></i>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="card-body">
+                            <h5 class="card-title">{{ recipe.title }}</h5>
+                            <p class="card-text text-muted small">{{ recipe.description|truncatewords:12 }}</p>
+                            
+                            <div class="mb-2">
+                                <span class="badge bg-primary category-badge">{{ recipe.get_category_display }}</span>
+                                <span class="badge category-badge difficulty-{{ recipe.difficulty }}">
+                                    {{ recipe.get_difficulty_display }}
+                                </span>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between text-muted small">
+                                <span><i class="fas fa-clock"></i> {{ recipe.cooking_time }} мин</span>
+                                <span><i class="fas fa-users"></i> {{ recipe.servings }} порц.</span>
+                            </div>
+                        </div>
+                        
+                        <div class="card-footer bg-transparent">
+                            <a href="{% url 'recipe_detail' recipe.pk %}" class="btn btn-outline-primary btn-sm w-100">
+                                <i class="fas fa-eye"></i> Посмотреть рецепт
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="alert alert-info text-center">
+                <h4><i class="fas fa-search"></i> Рецепты не найдены</h4>
+                <p>Попробуйте изменить параметры поиска:</p>
+                <ul class="list-unstyled">
+                    <li>• Используйте другие ключевые слова</li>
+                    <li>• Попробуйте другую категорию</li>
+                    <li>• Уберите фильтры для показа всех рецептов</li>
+                </ul>
+                <a href="{% url 'recipe_list' %}" class="btn btn-primary mt-2">
+                    <i class="fas fa-book"></i> Посмотреть все рецепты
+                </a>
+            </div>
+            {% endif %}
+
+            <!-- Подсказки по поиску -->
+            {% if search_query and recipes %}
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h5><i class="fas fa-lightbulb"></i> Советы по поиску</h5>
+                    <ul class="mb-0">
+                        <li>Используйте конкретные названия ингредиентов</li>
+                        <li>Попробуйте поискать по категориям блюд</li>
+                        <li>Для сложных запросов используйте несколько слов</li>
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Авто-сабмит формы при изменении категории
+    const categorySelect = document.querySelector('select[name="category"]');
+    if (categorySelect) {
+        categorySelect.addEventListener('change', function() {
+            document.getElementById('searchForm').submit();
+        });
+    }
+});
+</script>
+{% endblock %}
