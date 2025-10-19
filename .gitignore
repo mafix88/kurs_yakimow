@@ -1,14 +1,27 @@
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
 
-*.log
-*.sqlite3
+*.pyc
+__pycache__/
+db.sqlite3
+.env
+.env.local
+
+
+/media/
+/media/*
+!/media/.gitkeep
+
+
+/staticfiles/
+
 
 .vscode/
 .idea/
 *.swp
-*.sw
+*.swo
 
-media/
+
+.DS_Store
+Thumbs.db
+
+
+*.log
